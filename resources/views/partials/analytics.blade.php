@@ -16,6 +16,8 @@
     $tiktokPixelId = \App\Models\Setting::get('seo_tiktok_pixel_id');
     $googleAdsId = \App\Models\Setting::get('seo_google_ads_id');
     $gtmId = \App\Models\Setting::get('seo_gtm_id');
+    $hotstatUrl = rtrim((string) \App\Models\Setting::get('hotstat_url', ''), '/');
+    $hotstatApiKey = trim((string) \App\Models\Setting::get('hotstat_api_key', ''));
     $customHeadScripts = \App\Models\Setting::get('seo_custom_head_scripts');
 @endphp
 
@@ -140,6 +142,21 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
 <!-- End Matomo Tracking -->
 @endif
 
+{{-- Hotstat Analytics (hotstat.my.id) --}}
+@if(!empty($hotstatUrl) && !empty($hotstatApiKey))
+<!-- Hotstat Tracking -->
+<script>
+  window.SaasAnalitik = window.SaasAnalitik || function() {
+    (window.SaasAnalitik.q = window.SaasAnalitik.q || []).push(arguments);
+  };
+  window.SaasAnalitik('init', '{{ $hotstatApiKey }}', {
+    endpoint: '{{ $hotstatUrl }}/api/v1/track'
+  });
+</script>
+<script async src="{{ $hotstatUrl }}/tracker.min.js" data-api-key="{{ $hotstatApiKey }}" data-endpoint="{{ $hotstatUrl }}/api/v1/track"></script>
+<!-- End Hotstat Tracking -->
+@endif
+
 {{-- Custom Head Scripts --}}
 @if(!empty($customHeadScripts))
 {!! $customHeadScripts !!}
@@ -178,6 +195,15 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
         // 2. Matomo Analytics
         if (window._paq) {
             window._paq.push(['trackEvent', category, eventName, label]);
+        }
+
+        // 2b. Hotstat Analytics
+        if (typeof window.SaasAnalitik === 'function') {
+            window.SaasAnalitik('track', eventName, Object.assign({
+                category: category,
+                label: label,
+                path: window.location.pathname + window.location.search
+            }, metadata));
         }
 
         // 3. Meta Pixel (Facebook/Instagram Ads)

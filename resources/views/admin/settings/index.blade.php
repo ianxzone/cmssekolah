@@ -1342,6 +1342,33 @@
                             </div>
                         </div>
 
+                        <!-- Hotstat Analytics (Self-Hosted SaaS Analitik) -->
+                        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <h4 style="font-size: 0.95rem; font-weight: 700; color: #0369a1; margin: 0; display: flex; align-items: center; gap: 6px;">
+                                    <i data-feather="bar-chart-2" style="width: 16px; height: 16px; color: #0284c7;"></i> 4. Hotstat Analytics (hotstat.my.id)
+                                </h4>
+                                <span style="background: #e0f2fe; color: #0369a1; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;">Auto PPDB & Funnel Ready</span>
+                            </div>
+                            <p style="font-size: 0.8rem; color: #0c4a6e; margin-bottom: 1rem;">
+                                Cukup isi URL server Hotstat dan Website API Key. Sistem otomatis melacak pageview, sumber traffic (Search/Ads/Direct/Sosmed), serta konversi PPDB (klik WA, portal SPMB, unduh brosur).
+                            </p>
+                            <div style="display: grid; grid-template-columns: 1.5fr 1.5fr; gap: 1rem;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label class="form-label" for="hotstat_url">URL Server Hotstat</label>
+                                    <input type="text" id="hotstat_url" name="hotstat_url" class="form-control"
+                                        value="{{ old('hotstat_url', $settings['hotstat_url'] ?? '') }}" placeholder="https://hotstat.my.id">
+                                    <span class="form-text">Domain dashboard/API Hotstat Anda (tanpa slash di akhir).</span>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label class="form-label" for="hotstat_api_key">Website API Key Hotstat</label>
+                                    <input type="text" id="hotstat_api_key" name="hotstat_api_key" class="form-control"
+                                        value="{{ old('hotstat_api_key', $settings['hotstat_api_key'] ?? '') }}" placeholder="Contoh: hst_live_xxxxxxxxxxxx">
+                                    <span class="form-text">Salin dari menu <em>Websites / Settings</em> di dashboard Hotstat.</span>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- UTM Link Generator Helper for PPDB with 1-Click Templates -->
                         <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.35rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);"
                             x-data="{
