@@ -422,35 +422,35 @@ class FrontendController extends Controller
     public function sitemapIndex()
     {
         return response()->view('frontend.sitemap.index')
-            ->header('Content-Type', 'text/xml');
+            ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function sitemapPosts()
     {
         $items = Post::whereNotNull('published_at')->where('published_at', '<=', now())->orderBy('updated_at', 'desc')->get();
         return response()->view('frontend.sitemap.items', ['items' => $items, 'type' => 'post'])
-            ->header('Content-Type', 'text/xml');
+            ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function sitemapPages()
     {
         $items = \App\Models\Page::where('status', 'published')->orderBy('updated_at', 'desc')->get();
         return response()->view('frontend.sitemap.items', ['items' => $items, 'type' => 'page'])
-            ->header('Content-Type', 'text/xml');
+            ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function sitemapCategories()
     {
         $items = Category::orderBy('updated_at', 'desc')->get();
         return response()->view('frontend.sitemap.items', ['items' => $items, 'type' => 'category'])
-            ->header('Content-Type', 'text/xml');
+            ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function sitemapEvents()
     {
         $items = \App\Models\Event::orderBy('updated_at', 'desc')->get();
         return response()->view('frontend.sitemap.items', ['items' => $items, 'type' => 'event'])
-            ->header('Content-Type', 'text/xml');
+            ->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     /**

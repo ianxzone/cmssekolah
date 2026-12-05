@@ -33,7 +33,7 @@
         @elseif($type == 'event')
             <loc>{{ url('/agenda/' . $item->slug) }}</loc>
         @endif
-        <lastmod>{{ $item->updated_at->tz('UTC')->toAtomString() }}</lastmod>
+        <lastmod>{{ ($item->updated_at ?? now())->tz('UTC')->toAtomString() }}</lastmod>
         <changefreq>{{ $type == 'page' ? 'monthly' : 'weekly' }}</changefreq>
         <priority>{{ $type == 'page' ? '0.8' : '0.7' }}</priority>
     </url>
