@@ -20,13 +20,15 @@
         $finalTitle = (!empty($title) && $pageTitle !== $siteName) ? str_replace('%title%', $pageTitle, $defaultTitleFormat) : $pageTitle;
         
         $finalDescription = $metaDescription ?? $defaultDescription;
-        $metaImage = $metaImage ?? ($defaultImage ? \Illuminate\Support\Facades\Storage::url($defaultImage) : asset('assets/images/default-og.png'));
+        $rawMetaImage = $metaImage ?? ($defaultImage ? \Illuminate\Support\Facades\Storage::url($defaultImage) : asset('images/hero-students.png'));
+        $metaImage = str_starts_with($rawMetaImage, 'http') ? $rawMetaImage : url($rawMetaImage);
         $metaUrl = url()->current();
     @endphp
 
     <title>{{ $finalTitle }}</title>
     <meta name="description" content="{{ $finalDescription }}">
     <meta name="keywords" content="{{ $metaKeywords ?? $defaultKeywords }}">
+    <meta name="robots" content="index, follow">
     
     <link rel="canonical" href="{{ $metaUrl }}">
 

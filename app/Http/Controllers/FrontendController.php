@@ -461,7 +461,8 @@ class FrontendController extends Controller
         $content = "User-agent: *\n";
         $content .= "Allow: /\n";
         $content .= "Disallow: /admin/\n";
-        $content .= "Disallow: /install/\n\n";
+        $content .= "Disallow: /install/\n";
+        $content .= "Disallow: /dev/\n\n";
         $content .= "Sitemap: " . url('sitemap_index.xml') . "\n";
 
         return response($content, 200)->header('Content-Type', 'text/plain');

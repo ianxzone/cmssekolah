@@ -8,6 +8,10 @@
 
     RewriteEngine On
 
+    # Reject known query parameter spam with 410 Gone
+    RewriteCond %{QUERY_STRING} (ITMCODE=|sale/search/|^z=[0-9]+$) [NC]
+    RewriteRule ^ - [G,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

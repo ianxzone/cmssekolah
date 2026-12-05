@@ -11,13 +11,19 @@
     @endphp
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ strip_tags($metaDesc) }}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ url()->current() }}">
 
     <!-- Open Graph / Social Media Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ strip_tags($metaDesc) }}">
-    <meta property="og:image" content="https://www.alirsyad.sch.id/wp-content/uploads/2026/02/og-image-alumni.jpg">
+    @php
+        $alumniDefaultOg = \App\Models\Setting::get('seo_default_image', '');
+        $alumniOgImage = $alumniDefaultOg ? url(\Illuminate\Support\Facades\Storage::url($alumniDefaultOg)) : asset('images/hero-students.png');
+    @endphp
+    <meta property="og:image" content="{{ $alumniOgImage }}">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ \App\Models\Setting::faviconUrl() }}">

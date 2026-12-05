@@ -12,6 +12,33 @@
     <link rel="apple-touch-icon" href="{{ \App\Models\Setting::faviconUrl() }}">
     <title>{{ $title ?? (\App\Models\Setting::siteName() . ' - ' . \App\Models\Setting::siteTagline()) }}</title>
 
+    @php
+        $homeTitle = $title ?? (\App\Models\Setting::siteName() . ' - ' . \App\Models\Setting::siteTagline());
+        $homeDescription = \App\Models\Setting::get('seo_default_description', 'LPP Al Irsyad Al Islamiyyah Karawang - Lajnah Pendidikan & Pengajaran');
+        $homeKeywords = \App\Models\Setting::get('seo_default_keywords', 'sekolah, islam, karawang, sdit, al irsyad');
+        $defaultOgPath = \App\Models\Setting::get('seo_default_image', '');
+        $homeOgImage = $defaultOgPath ? url(\Illuminate\Support\Facades\Storage::url($defaultOgPath)) : asset('images/hero-students.png');
+    @endphp
+    <meta name="description" content="{{ $homeDescription }}">
+    <meta name="keywords" content="{{ $homeKeywords }}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ url('/') }}">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:title" content="{{ $homeTitle }}">
+    <meta property="og:description" content="{{ $homeDescription }}">
+    <meta property="og:image" content="{{ $homeOgImage }}">
+    <meta property="og:site_name" content="{{ \App\Models\Setting::siteName() }}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ url('/') }}">
+    <meta name="twitter:title" content="{{ $homeTitle }}">
+    <meta name="twitter:description" content="{{ $homeDescription }}">
+    <meta name="twitter:image" content="{{ $homeOgImage }}">
+
     @if(\App\Models\Setting::get('seo_google_site_verification'))
     <meta name="google-site-verification" content="{{ \App\Models\Setting::get('seo_google_site_verification') }}" />
     @endif
