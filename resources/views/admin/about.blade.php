@@ -119,7 +119,20 @@
             <svg xmlns="http://www.w3.org/2000/svg" style="color: #059669; width: 40px; height: 40px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
         </div>
         <h1>CMS Sekolah Modern</h1>
-        <p>Versi 1.2.0 &bull; Dikembangkan Eksklusif oleh <strong>MATEK Studio</strong></p>
+        @php
+            $gitHeadFile = base_path('.git/HEAD');
+            $commitInfo = null;
+            if (file_exists($gitHeadFile)) {
+                $head = trim((string) file_get_contents($gitHeadFile));
+                if (str_starts_with($head, 'ref: ')) {
+                    $refPath = base_path('.git/' . substr($head, 5));
+                    $commitInfo = file_exists($refPath) ? substr(trim((string) file_get_contents($refPath)), 0, 7) : null;
+                } else {
+                    $commitInfo = substr($head, 0, 7);
+                }
+            }
+        @endphp
+        <p>Versi 2.0.0 @if($commitInfo) &bull; Build <code>{{ $commitInfo }}</code> @endif &bull; Dikembangkan Eksklusif oleh <strong>MATEK Studio</strong></p>
     </div>
 
     <div class="panel" style="border: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
@@ -131,6 +144,40 @@
             <p style="font-size: 1.05rem; color: var(--text-secondary); max-width: 800px; margin: 0 auto; line-height: 1.7;">
                 Sistem Manajemen Konten ini didesain khusus untuk institusi pendidikan, memberikan Anda kendali penuh atas website sekolah, penerimaan siswa baru, informasi kegiatan, hingga profil alumni dengan sangat mudah dan terpusat.
             </p>
+        </div>
+    </div>
+
+    <div class="panel" style="border: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-top: 2rem;">
+        <div class="panel-body" style="padding: 2rem 2.5rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin: 0 0 1.25rem 0;">
+                Riwayat Pembaruan Sistem (Changelog)
+            </h2>
+
+            <div style="border-left: 3px solid #059669; padding-left: 1.25rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.4rem;">
+                    <span style="background: #059669; color: #fff; font-weight: 700; font-size: 0.78rem; padding: 2px 10px; border-radius: 999px;">v2.0.0 (Terbaru)</span>
+                    <strong style="color: var(--text-primary);">6 Desember 2026 &mdash; AI MCP Server, Ads ROI &amp; Telegram Automation</strong>
+                </div>
+                <ul style="margin: 0.5rem 0 0 1.1rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.92rem;">
+                    <li><strong>Remote MCP Server (<code>/mcp</code>):</strong> Koneksi langsung ke Claude, ChatGPT, Gemini, dan Grok Bot dengan autentikasi per-user &amp; scope RBAC.</li>
+                    <li><strong>Manajemen Token MCP AI:</strong> Halaman khusus Superadmin (<code>/admin/mcp-tokens</code>) untuk membuat, memantau, dan mencabut token AI.</li>
+                    <li><strong>Meta Ads &amp; Google Ads ROI Dashboard:</strong> Sinkronisasi data iklan harian (<code>ads:sync</code>), enkripsi kredensial API khusus Superadmin, kalkulasi CPL PPDB, dan tombol salin prompt analisa AI.</li>
+                    <li><strong>Asisten Konten &amp; CS Bot PPDB:</strong> Tool draft artikel + Media Manager (<code>list_media</code>), generator link UTM (<code>build_utm_link</code>), direktori sekolah, dan capture prospek ke Buku Tamu.</li>
+                    <li><strong>Otomasi Telegram:</strong> Notifikasi real-time saat ada lead PPDB baru + laporan harian otomatis jam 07:00 WIB (<code>ads:daily-digest</code>).</li>
+                </ul>
+            </div>
+
+            <div style="border-left: 3px solid #cbd5e1; padding-left: 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.4rem;">
+                    <span style="background: #e2e8f0; color: #334155; font-weight: 700; font-size: 0.78rem; padding: 2px 10px; border-radius: 999px;">v1.2.0</span>
+                    <strong style="color: var(--text-primary);">Fondasi CMS Sekolah &amp; PPDB Intelligence</strong>
+                </div>
+                <ul style="margin: 0.5rem 0 0 1.1rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.92rem;">
+                    <li>Portal Berita, Ekstrakurikuler, Direktori SDM/Asatidz, Agenda Event, &amp; Alumni.</li>
+                    <li>Auto PPDB Banner, Biolink Mandiri, Buku Tamu Digital, &amp; Formulir Dinamis.</li>
+                    <li>Mini-WAF OWASP, 2FA Google Authenticator, Audit Trail, &amp; Automated XML Sitemap.</li>
+                </ul>
+            </div>
         </div>
     </div>
 
