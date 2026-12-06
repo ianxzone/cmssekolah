@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Extracurricular;
 use App\Models\GuestBookEntry;
 use App\Models\McpToken;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\PpdbEvent;
 use App\Models\Setting;
@@ -67,6 +68,8 @@ class McpServerTest extends TestCase
             'get_article',
             'create_article_draft',
             'update_article_draft',
+            'list_media',
+            'build_utm_link',
             'get_school_directory',
             'create_guestbook_lead',
             'get_ppdb_summary',
@@ -397,5 +400,64 @@ class McpServerTest extends TestCase
         $this->assertFalse($res->json('result.isError'));
         Http::assertSent(fn ($req) => str_contains($req->url(), 'api.telegram.org/botbot123:secret/sendMessage')
             && $req['chat_id'] === '-100999888');
+    }
+
+    public function test_mcp_list_media_attach_image_build_utm_and_daily_digest(): void
+    {
+        $user = User::factory()->create();
+        Config::set('mcp.default_author_id', $user->id);
+        $category = Category::create(['name' => 'Berita', 'slug' => 'berita']);
+
+        Media::create([
+            'name' => 'lomba-tahfidz.jpg',
+            'file_name' => 'lomba-tahfidz.jpg',
+            'mime_type' => 'image/jpeg',
+            'path' => 'posts/lomba-tahfidz.jpg',
+            'disk' => 'public',
+            'size' => 10240,
+            'title' => 'Lomba Tahfidz',
+        ]);
+
+        $mediaRes = $this->withToken($this->token)->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 12,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'list_media',
+                'arguments' => ['search' => 'Tahfidz'],
+            ],
+        ])->assertOk();
+
+        $mediaData = json_decode($mediaRes->json('result.content.0.text'), true);
+        $this->assertEquals('posts/lomba-tahfidz.jpg', $mediaData['media'][0]['path']);
+
+        $utmRes = $this->withToken($this->token)->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 13,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'build_utm_link',
+                'arguments' => [
+                    'path' => '/berita/juara-tahfidz',
+                    'utm_source' => 'facebook',
+                    'utm_medium' => 'ads',
+                    'utm_campaign' => 'PPDB 2026 Gelombang 1',
+                ],
+            ],
+        ])->assertOk();
+
+        $utmData = json_decode($utmRes->json('result.content.0.text'), true);
+        $this->assertStringContainsString('utm_campaign=ppdb_2026_gelombang_1', $utmData['url']);
+
+        // Test daily digest command
+        Http::fake();
+        AdsCredentialStore::setSecret('telegram_bot_token', 'bot123:secret');
+        Setting::set('telegram_chat_id', '-100999888', 'text');
+
+        $this->artisan('ads:daily-digest', ['--date' => now()->toDateString()])
+            ->assertSuccessful();
+
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'api.telegram.org/botbot123:secret/sendMessage')
+            && str_contains($req['text'], 'Laporan Harian PPDB'));
     }
 }

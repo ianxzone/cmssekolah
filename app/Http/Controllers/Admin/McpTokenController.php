@@ -8,19 +8,21 @@ use App\Models\User;
 use App\Services\SecurityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class McpTokenController extends Controller
 {
     public function index(): View
     {
-        $tokens = McpToken::with('user:id,name,email,role')
-            ->latest()
-            ->get();
+        $tableReady = Schema::hasTable('mcp_tokens');
+        $tokens = $tableReady
+            ? McpToken::with('user:id,name,email,role')->latest()->get()
+            : collect();
 
         $users = User::orderBy('name')->get(['id', 'name', 'email', 'role']);
 
-        return view('admin.mcp-tokens.index', compact('tokens', 'users'));
+        return view('admin.mcp-tokens.index', compact('tokens', 'users', 'tableReady'));
     }
 
     public function store(Request $request): RedirectResponse

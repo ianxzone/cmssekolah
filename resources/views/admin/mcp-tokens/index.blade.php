@@ -12,6 +12,12 @@
     </div>
 </div>
 
+@if(isset($tableReady) && !$tableReady)
+    <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.9rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+        Tabel <code>mcp_tokens</code> belum ada di database server ini. Silakan jalankan <code>php artisan migrate --force</code> atau buka <code>/dev/sync</code> terlebih dahulu.
+    </div>
+@endif
+
 @if(session('success'))
     <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.875rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
         {{ session('success') }}

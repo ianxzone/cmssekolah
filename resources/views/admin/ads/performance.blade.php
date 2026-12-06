@@ -20,6 +20,10 @@
             </button>
         </form>
 
+        <button type="button" onclick="copyAdsAiPrompt()" class="btn btn-secondary" id="copy-ai-prompt-btn" style="padding: 0.55rem 1rem; font-weight: 600;">
+            Salin Prompt Analisa AI
+        </button>
+
         @if(auth()->user()->isSuperAdmin())
             <a href="{{ route('admin.ads.credentials') }}" class="btn btn-secondary" style="text-decoration: none; padding: 0.55rem 1rem;">
                 Setup Kredensial Iklan
@@ -189,4 +193,25 @@
         </table>
     @endif
 </div>
+
+@php
+    $aiPromptData = [
+        'period' => $roi['period'],
+        'summary' => $roi['summary'],
+        'by_platform' => $performance['by_platform'],
+        'campaigns' => $roi['campaigns'],
+    ];
+@endphp
+<script>
+function copyAdsAiPrompt() {
+    const data = @json($aiPromptData);
+    const prompt = "Tolong analisa performa iklan Meta Ads & Google Ads sekolah berikut, bandingkan biaya per klik WA PPDB (CPL), dan berikan 3 rekomendasi optimasi konkrit:\n\n" + JSON.stringify(data, null, 2);
+    navigator.clipboard.writeText(prompt).then(() => {
+        const btn = document.getElementById('copy-ai-prompt-btn');
+        const orig = btn.innerText;
+        btn.innerText = 'Prompt Tersalin!';
+        setTimeout(() => { btn.innerText = orig; }, 2000);
+    });
+}
+</script>
 @endsection

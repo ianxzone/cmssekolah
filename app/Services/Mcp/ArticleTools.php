@@ -3,6 +3,7 @@
 namespace App\Services\Mcp;
 
 use App\Models\Category;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -77,6 +78,7 @@ class ArticleTools
                         'description' => ['type' => 'string', 'description' => 'Short summary / excerpt.'],
                         'seo_title' => ['type' => 'string', 'description' => 'Optional SEO title (max 255 chars).'],
                         'seo_description' => ['type' => 'string', 'description' => 'Optional SEO meta description.'],
+                        'image' => ['type' => 'string', 'description' => 'Optional featured image path from list_media or full URL.'],
                         'tags' => [
                             'type' => 'array',
                             'items' => ['type' => 'string'],
@@ -100,10 +102,37 @@ class ArticleTools
                         'description' => ['type' => 'string'],
                         'seo_title' => ['type' => 'string'],
                         'seo_description' => ['type' => 'string'],
+                        'image' => ['type' => 'string'],
                         'tags' => [
                             'type' => 'array',
                             'items' => ['type' => 'string'],
                         ],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
                     ],
                 ],
             ],
@@ -115,6 +144,32 @@ class ArticleTools
         return [
             'categories' => Category::orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
             'tags' => Tag::orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
         ];
     }
 
@@ -146,6 +201,32 @@ class ArticleTools
         return [
             'count' => $posts->count(),
             'articles' => $posts->map(fn (Post $post) => $this->formatSummary($post))->all(),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
         ];
     }
 
@@ -183,6 +264,32 @@ class ArticleTools
             'published_at' => $post->published_at?->toIso8601String(),
             'created_at' => $post->created_at?->toIso8601String(),
             'url' => url('/berita/' . $post->slug),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
         ];
     }
 
@@ -197,6 +304,7 @@ class ArticleTools
             'description' => 'nullable|string',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string',
+            'image' => 'nullable|string|max:500',
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:100',
         ]);
@@ -224,6 +332,7 @@ class ArticleTools
             'description' => $data['description'] ?? Str::limit(strip_tags($data['content']), 160),
             'seo_title' => $data['seo_title'] ?? $data['title'],
             'seo_description' => $data['seo_description'] ?? ($data['description'] ?? Str::limit(strip_tags($data['content']), 155)),
+            'image' => $data['image'] ?? null,
             'published_at' => null, // Always save as draft for admin review
         ]);
 
@@ -236,6 +345,32 @@ class ArticleTools
         return [
             'message' => 'Draft article created successfully.',
             'article' => $this->formatSummary($post),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
         ];
     }
 
@@ -250,6 +385,7 @@ class ArticleTools
             'description' => 'nullable|string',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string',
+            'image' => 'nullable|string|max:500',
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:100',
         ]);
@@ -265,7 +401,7 @@ class ArticleTools
         }
 
         $updatable = array_intersect_key($validator->validated(), array_flip([
-            'title', 'subtitle', 'category_id', 'content', 'description', 'seo_title', 'seo_description',
+            'title', 'subtitle', 'category_id', 'content', 'description', 'seo_title', 'seo_description', 'image',
         ]));
 
         if (!empty($updatable)) {
@@ -281,6 +417,97 @@ class ArticleTools
         return [
             'message' => 'Draft article updated successfully.',
             'article' => $this->formatSummary($post),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    public function listMedia(array $args): array
+    {
+        $limit = max(1, min(50, (int) ($args['limit'] ?? 20)));
+        $query = Media::where('mime_type', 'like', 'image/%')->latest();
+
+        if (!empty($args['search'])) {
+            $s = '%' . trim((string) $args['search']) . '%';
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', $s)
+                    ->orWhere('title', 'like', $s)
+                    ->orWhere('alt_text', 'like', $s);
+            });
+        }
+
+        $items = $query->limit($limit)->get();
+
+        return [
+            'count' => $items->count(),
+            'media' => $items->map(fn (Media $m) => [
+                'id' => $m->id,
+                'name' => $m->name,
+                'title' => $m->title,
+                'alt_text' => $m->alt_text,
+                'path' => $m->path,
+                'url' => $m->url,
+            ])->all(),
+        ];
+    }
+
+    public function buildUtmLink(array $args): array
+    {
+        $validator = Validator::make($args, [
+            'path' => 'nullable|string|max:500',
+            'utm_source' => 'required|string|max:100',
+            'utm_medium' => 'required|string|max:100',
+            'utm_campaign' => 'required|string|max:150',
+            'utm_content' => 'nullable|string|max:150',
+        ]);
+
+        if ($validator->fails()) {
+            throw new \InvalidArgumentException($validator->errors()->first());
+        }
+
+        $data = $validator->validated();
+        $rawPath = trim((string) ($data['path'] ?? '/')) ?: '/';
+        $baseUrl = str_starts_with($rawPath, 'http://') || str_starts_with($rawPath, 'https://')
+            ? $rawPath
+            : url($rawPath);
+
+        $params = array_filter([
+            'utm_source' => Str::slug($data['utm_source'], '_'),
+            'utm_medium' => Str::slug($data['utm_medium'], '_'),
+            'utm_campaign' => Str::slug($data['utm_campaign'], '_'),
+            'utm_content' => !empty($data['utm_content']) ? Str::slug($data['utm_content'], '_') : null,
+        ]);
+
+        $separator = str_contains($baseUrl, '?') ? '&' : '?';
+
+        return [
+            'url' => $baseUrl . $separator . http_build_query($params),
+            'utm_campaign' => $params['utm_campaign'],
+            'params' => $params,
         ];
     }
 
@@ -332,6 +559,32 @@ class ArticleTools
             'seo_title' => $post->seo_title,
             'published_at' => $post->published_at?->toIso8601String(),
             'url' => url('/berita/' . $post->slug),
+            [
+                'name' => 'list_media',
+                'description' => 'List uploaded images from Media Manager so you can attach a valid image path to an article draft.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'search' => ['type' => 'string', 'description' => 'Search by file name, title, or alt text.'],
+                        'limit' => ['type' => 'integer', 'description' => 'Max items (1-50, default 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'build_utm_link',
+                'description' => 'Generate a standardized UTM campaign URL for Meta Ads, Google Ads, IG, or WA Broadcast so traffic matches get_campaign_roi.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['utm_source', 'utm_medium', 'utm_campaign'],
+                    'properties' => [
+                        'path' => ['type' => 'string', 'description' => 'Target path or full URL (e.g. /berita/juara-tahfidz or /).'],
+                        'utm_source' => ['type' => 'string', 'description' => 'e.g. facebook, google, instagram, whatsapp.'],
+                        'utm_medium' => ['type' => 'string', 'description' => 'e.g. ads, cpc, story, broadcast.'],
+                        'utm_campaign' => ['type' => 'string', 'description' => 'Campaign identifier (will be normalized).'],
+                        'utm_content' => ['type' => 'string', 'description' => 'Optional ad variation / creative name.'],
+                    ],
+                ],
+            ],
         ];
     }
 }
