@@ -354,7 +354,18 @@
 
 <div class="ekskul-container">
     @php
-        $dbExtracurriculars = \App\Models\Setting::getExtracurriculars();
+        if (!isset($dbExtracurriculars) || $dbExtracurriculars->isEmpty()) {
+            $dbExtracurriculars = collect(\App\Models\Setting::getExtracurriculars())->map(function ($row) {
+                $obj = (object) $row;
+                $obj->badge = $obj->badge ?? (($obj->highlight ?? '0') === '1' ? 'Unggulan' : null);
+                $obj->desc = $obj->desc ?? '';
+                $obj->icon = $obj->icon ?? 'star';
+                $obj->image = $obj->image ?? null;
+                $obj->category = $obj->category ?? 'leadership';
+                $obj->title = $obj->title ?? ($obj->name ?? '');
+                return $obj;
+            });
+        }
     @endphp
 
     <!-- Category Filter Tabs -->
