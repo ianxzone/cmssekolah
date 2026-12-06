@@ -8,6 +8,7 @@ use App\Models\Extracurricular;
 use App\Models\GuestBookEntry;
 use App\Models\Setting;
 use App\Models\Teacher;
+use App\Services\Notification\TelegramLeadNotifier;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
@@ -131,6 +132,8 @@ class SchoolPublicTools
             'admin_notes' => !empty($data['notes']) ? '[Bot Lead] ' . $data['notes'] : '[Bot Lead]',
             'check_in_at' => now(),
         ]);
+
+        TelegramLeadNotifier::notifyNewLead($entry);
 
         return [
             'message' => 'Lead captured into digital guestbook.',

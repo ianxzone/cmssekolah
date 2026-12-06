@@ -121,6 +121,33 @@
                        style="width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;">
             </div>
         </div>
+
+        {{-- Telegram Lead Notification Card --}}
+        <div class="card" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem;">
+            <h2 style="margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700;">Notifikasi Telegram (Lead PPDB)</h2>
+            <p style="margin: 0 0 1.25rem; color: #64748b; font-size: 0.85rem;">
+                Kirim pesan otomatis ke grup panitia saat Grok/WA Bot mencatat prospek baru ke Buku Tamu.
+            </p>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Telegram Chat / Group ID</label>
+                <input type="text" name="telegram_chat_id" value="{{ old('telegram_chat_id', $plain['telegram_chat_id']) }}"
+                       placeholder="contoh: -1001234567890"
+                       style="width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            </div>
+
+            <div style="margin-bottom: 0.5rem;">
+                <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                    Telegram Bot Token
+                    @if($secretSet['telegram_bot_token'])
+                        <span style="color: #059669; font-weight: 600; font-size: 0.78rem;">(Tersimpan)</span>
+                    @endif
+                </label>
+                <input type="password" name="telegram_bot_token" autocomplete="new-password"
+                       placeholder="{{ $secretSet['telegram_bot_token'] ? '•••••••• (kosongkan jika tidak diubah)' : 'Masukkan Bot Token dari @BotFather' }}"
+                       style="width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            </div>
+        </div>
     </div>
 
     <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">

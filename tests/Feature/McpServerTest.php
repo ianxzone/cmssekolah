@@ -9,9 +9,12 @@ use App\Models\GuestBookEntry;
 use App\Models\McpToken;
 use App\Models\Post;
 use App\Models\PpdbEvent;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\Ads\AdsCredentialStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class McpServerTest extends TestCase
@@ -367,5 +370,32 @@ class McpServerTest extends TestCase
             'phone' => '081234567890',
             'status' => 'pending',
         ]);
+    }
+
+    public function test_mcp_guestbook_lead_triggers_telegram_notification_when_configured(): void
+    {
+        Http::fake();
+        AdsCredentialStore::setSecret('telegram_bot_token', 'bot123:secret');
+        Setting::set('telegram_chat_id', '-100999888', 'text');
+
+        $bot = McpToken::issue('Grok Bot CS', null, ['public_read']);
+
+        $res = $this->withToken($bot['plainTextToken'])->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 11,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'create_guestbook_lead',
+                'arguments' => [
+                    'name' => 'Bapak Ahmad',
+                    'phone' => '081399998888',
+                    'purpose' => 'Jadwal observasi PPDB',
+                ],
+            ],
+        ])->assertOk();
+
+        $this->assertFalse($res->json('result.isError'));
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'api.telegram.org/botbot123:secret/sendMessage')
+            && $req['chat_id'] === '-100999888');
     }
 }
