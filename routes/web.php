@@ -147,6 +147,10 @@ Route::prefix($adminPath)->middleware(['web', 'auth', \App\Http\Middleware\Ensur
         // Dedicated Ads Performance & ROI Menu
         Route::get('ads/performance', [AdminAdsPerformanceController::class, 'index'])->name('admin.ads.performance');
         Route::post('ads/sync', [AdminAdsPerformanceController::class, 'syncNow'])->name('admin.ads.sync');
+
+        // Editable Unit Landing Pages (SDIT, SMPIT, SMAIT, TKIT, Daycare)
+        Route::get('unit-pages', [\App\Http\Controllers\Admin\UnitPageController::class, 'index'])->name('admin.unit-pages.index');
+        Route::put('unit-pages/{slug}', [\App\Http\Controllers\Admin\UnitPageController::class, 'update'])->name('admin.unit-pages.update');
     });
 
     // Group 4: Superadmin only (Imports)
@@ -282,6 +286,31 @@ Route::prefix('mcp')->middleware(['mcp.auth', 'throttle:60,1'])->group(function 
     Route::get('/', [\App\Http\Controllers\McpController::class, 'info'])->name('mcp.info');
     Route::post('/', [\App\Http\Controllers\McpController::class, 'handle'])->name('mcp.handle');
 });
+
+// Dedicated Unit Landing Pages (SPMB 2027/2028)
+Route::get('/{unitSlug}', [\App\Http\Controllers\UnitPageController::class, 'show'])
+    ->whereIn('unitSlug', ['tkit', 'sdit', 'smpit', 'smait', 'daycare'])
+    ->name('units.show');
+
+// Fallback SMART Portal redirect (preserves query string and persisted UTM/gclid cookie)
+Route::get('/smart', function (\Illuminate\Http\Request $request) {
+    $baseUrl = 'https://smart.alirsyad.sch.id/pendaftaran';
+    $cookieParams = [];
+    $rawCookie = $request->cookie('alirsyad_utm');
+    if (is_string($rawCookie) && $rawCookie !== '') {
+        $decoded = json_decode($rawCookie, true);
+        if (is_array($decoded)) {
+            foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid'] as $key) {
+                if (!empty($decoded[$key]) && is_string($decoded[$key])) {
+                    $cookieParams[$key] = $decoded[$key];
+                }
+            }
+        }
+    }
+    $params = array_merge($cookieParams, $request->query());
+    $target = $params ? $baseUrl . '?' . http_build_query($params) : $baseUrl;
+    return redirect()->away($target, 301);
+})->name('smart.redirect');
 
 // Catch-all: Post slug first, then Page slug
 Route::get('/{slug}', [FrontendController::class, 'showSlug'])->name('posts.show');

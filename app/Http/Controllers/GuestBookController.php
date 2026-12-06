@@ -82,13 +82,32 @@ class GuestBookController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category' => 'required|string|max:100',
+            'unit' => 'nullable|string|max:50',
             'institution' => 'nullable|string|max:255',
-            'phone' => 'required|string|max:30',
+            'phone' => [
+                'required',
+                'string',
+                'max:30',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $normalized = preg_replace('/[\s\-\(\)]+/', '', (string) $value);
+                    if (!preg_match('/^(?:\+?62|0)8[1-9][0-9]{6,11}$/', $normalized)) {
+                        $fail('Nomor WhatsApp tidak valid. Gunakan format Indonesia, contoh: 081234567890.');
+                    }
+                },
+            ],
             'email' => 'nullable|email|max:255',
             'meet_with' => 'nullable|string|max:255',
             'purpose' => 'required|string|max:1000',
             'signature' => 'nullable|string',
         ]);
+
+        // Normalize phone to digits-only 08... / 628...
+        $validated['phone'] = preg_replace('/[\s\-\(\)]+/', '', $validated['phone']);
+
+        if (!empty($validated['unit']) && empty($validated['institution'])) {
+            $validated['institution'] = 'Unit ' . $validated['unit'];
+        }
+        unset($validated['unit']);
 
         $validated['status'] = 'pending';
         $validated['check_in_at'] = now();
@@ -96,19 +115,18 @@ class GuestBookController extends Controller
         $entry = GuestBookEntry::create($validated);
 
         $settings = GuestBookSetting::getSettings();
+        $waTarget = $settings->wa_notification_number ?: \App\Models\Setting::get('contact_whatsapp', '62895708351313');
         $waUrl = null;
-        if (!empty($settings->wa_notification_number)) {
-            $phoneClean = preg_replace('/[^0-9]/', '', $settings->wa_notification_number);
+        if (!empty($waTarget)) {
+            $phoneClean = preg_replace('/[^0-9]/', '', (string) $waTarget);
             if (str_starts_with($phoneClean, '0')) {
                 $phoneClean = '62' . substr($phoneClean, 1);
             }
-            $msg = urlencode("Halo Petugas Al Irsyad, ada tamu baru telah mengisi Buku Tamu Digital:\n"
+            $msg = urlencode("Halo Admin Al Irsyad, saya baru saja mengisi Buku Tamu:\n"
                 . "Nama: {$entry->name}\n"
-                . "Instansi: " . ($entry->institution ?: '-') . "\n"
+                . "Unit/Instansi: " . ($entry->institution ?: '-') . "\n"
                 . "Kategori: {$entry->category}\n"
-                . "Bertemu: " . ($entry->meet_with ?: '-') . "\n"
-                . "Keperluan: {$entry->purpose}\n"
-                . "Waktu: " . $entry->created_at->format('d/m/Y H:i'));
+                . "Keperluan/Pertanyaan: {$entry->purpose}");
             $waUrl = "https://api.whatsapp.com/send?phone={$phoneClean}&text={$msg}";
         }
 

@@ -400,10 +400,12 @@ class FrontendController extends Controller
     public function ekskul()
     {
         $settings = \App\Models\Setting::pluck('value', 'key')->toArray();
-        $dbExtracurriculars = \App\Models\Extracurricular::where('is_active', true)
-                            ->orderBy('order', 'asc')
-                            ->orderBy('id', 'desc')
-                            ->get();
+        $dbExtracurriculars = \Illuminate\Support\Facades\Schema::hasTable('extracurriculars')
+            ? \App\Models\Extracurricular::where('is_active', true)
+                ->orderBy('order', 'asc')
+                ->orderBy('id', 'desc')
+                ->get()
+            : collect();
         return view('frontend.ekskul', compact('settings', 'dbExtracurriculars'));
     }
 

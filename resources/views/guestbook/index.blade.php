@@ -235,16 +235,22 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Tamu <span class="text-rose-500">*</span></label>
                         <select name="category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-slate-800 font-medium">
+                            <option value="Calon Wali Murid (SPMB)" {{ request('unit') ? 'selected' : '' }}>Calon Wali Murid (SPMB)</option>
                             <option value="Wali Murid">Wali Murid / Orang Tua</option>
                             <option value="Tamu Instansi / Dinas">Tamu Dinas / Instansi</option>
                             <option value="Mitra / Vendor">Mitra / Vendor</option>
-                            <option value="Umum" selected>Kunjungan Umum</option>
+                            <option value="Umum" {{ request('unit') ? '' : 'selected' }}>Kunjungan Umum</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Asal Instansi / Hubungan</label>
-                        <input type="text" name="institution" placeholder="Contoh: Dinas Pendidikan / Wali Fulan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-slate-800 font-medium">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Unit Tujuan / Instansi</label>
+                        <select name="unit" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-slate-800 font-medium">
+                            <option value="">-- Pilih Unit (jika terkait) --</option>
+                            @foreach(['Daycare', 'TKIT', 'SDIT', 'SMPIT', 'SMAIT', 'Yayasan / Umum'] as $u)
+                                <option value="{{ $u }}" {{ strtoupper((string) request('unit')) === strtoupper($u) ? 'selected' : '' }}>{{ $u }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
@@ -505,12 +511,27 @@
                     'Accept': 'application/json'
                 }
             })
-            .then(res => res.json())
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok && !data.message && data.errors) {
+                    const firstErr = Object.values(data.errors).flat()[0];
+                    data.message = firstErr || 'Periksa kembali isian formulir Anda.';
+                }
+                return data;
+            })
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
 
                 if (data.success) {
+                    const selectedUnit = formData.get('unit') || formData.get('category') || '';
+                    if (typeof window.alirsyadTrackLead === 'function') {
+                        window.alirsyadTrackLead('guestbook_submitted', 'Lead', 'Buku Tamu Terkirim', {
+                            unit: selectedUnit,
+                            location: window.location.pathname
+                        });
+                    }
+
                     closeCheckinModal();
                     checkinForm.reset();
                     clearSignature();

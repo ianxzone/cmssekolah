@@ -10,15 +10,16 @@
     <link rel="icon" type="image/png" href="{{ \App\Models\Setting::faviconUrl() }}">
     <link rel="shortcut icon" href="{{ \App\Models\Setting::faviconUrl() }}">
     <link rel="apple-touch-icon" href="{{ \App\Models\Setting::faviconUrl() }}">
-    <title>{{ $title ?? (\App\Models\Setting::siteName() . ' - ' . \App\Models\Setting::siteTagline()) }}</title>
-
     @php
-        $homeTitle = $title ?? (\App\Models\Setting::siteName() . ' - ' . \App\Models\Setting::siteTagline());
-        $homeDescription = \App\Models\Setting::get('seo_default_description', 'LPP Al Irsyad Al Islamiyyah Karawang - Lajnah Pendidikan & Pengajaran');
-        $homeKeywords = \App\Models\Setting::get('seo_default_keywords', 'sekolah, islam, karawang, sdit, al irsyad');
+        $homeTitle = $title ?? (\App\Models\Setting::siteName() . ' Karawang — SPMB 2027/2028 (TKIT, SDIT, SMPIT, SMAIT)');
+        $homeDescription = trim((string) \App\Models\Setting::get('seo_default_description'))
+            ?: 'SPMB 2027/2028 Sekolah Islam Terpadu Al Irsyad Al Islamiyyah Karawang (Daycare, TKIT, SDIT, SMPIT, SMAIT). Pendidikan beradab, Tahfidz Al-Quran, dan akademik unggul.';
+        $homeKeywords = trim((string) \App\Models\Setting::get('seo_default_keywords'))
+            ?: 'spmb al irsyad karawang, sdit al irsyad karawang, smpit al irsyad, smait al irsyad, tkit al irsyad, sekolah islam karawang';
         $defaultOgPath = \App\Models\Setting::get('seo_default_image', '');
         $homeOgImage = $defaultOgPath ? url(\Illuminate\Support\Facades\Storage::url($defaultOgPath)) : asset('images/hero-students.png');
     @endphp
+    <title>{{ $homeTitle }}</title>
     <meta name="description" content="{{ $homeDescription }}">
     <meta name="keywords" content="{{ $homeKeywords }}">
     <meta name="robots" content="index, follow">
@@ -2710,18 +2711,6 @@
                     }
                 }, 3500);
             });
-        })();
-
-        (function() {
-            function checkCredit() {
-                const credit = document.getElementById('credit-link');
-                const link = credit ? credit.querySelector('a') : null;
-                if (!credit || !link || link.getAttribute('href') !== 'https://www.murniabadi.co.id' || link.innerText.trim() !== 'MATEK') {
-                    document.body.innerHTML = '<div style="background: #000; color: #fff; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; font-family: sans-serif; padding: 20px;"><div><h1>System Dependency Error</h1><p>This template requires original attribution to function. Please restore the footer credit to MATEK.</p></div></div>';
-                }
-            }
-            setInterval(checkCredit, 3000);
-            window.addEventListener('load', checkCredit);
         })();
     </script>
 </body>

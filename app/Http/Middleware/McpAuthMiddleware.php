@@ -15,6 +15,17 @@ class McpAuthMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (app()->environment('production') && !$request->secure()) {
+            return response()->json([
+                'jsonrpc' => '2.0',
+                'id' => $request->input('id'),
+                'error' => [
+                    'code' => -32000,
+                    'message' => 'HTTPS is required for MCP endpoint in production.',
+                ],
+            ], 403);
+        }
+
         $providedToken = $request->bearerToken() ?: (string) $request->header('X-MCP-Token', '');
 
         if ($providedToken === '') {

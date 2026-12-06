@@ -439,18 +439,6 @@
             const menu = document.getElementById('navMenu');
             menu.classList.toggle('active');
         }
-
-        (function() {
-            function checkCredit() {
-                const credit = document.getElementById('credit-link');
-                const link = credit ? credit.querySelector('a') : null;
-                if (!credit || !link || link.getAttribute('href') !== 'https://www.murniabadi.co.id' || link.innerText.trim() !== 'MATEK') {
-                    document.body.innerHTML = '<div style="background: #000; color: #fff; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; font-family: sans-serif; padding: 20px;"><div><h1>System Dependency Error</h1><p>This template requires original attribution to function. Please restore the footer credit to MATEK.</p></div></div>';
-                }
-            }
-            setInterval(checkCredit, 3000);
-            window.addEventListener('load', checkCredit);
-        })();
     </script>
 </body>
 </html>

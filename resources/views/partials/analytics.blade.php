@@ -14,7 +14,10 @@
 
     $metaPixelId = \App\Models\Setting::get('seo_meta_pixel_id');
     $tiktokPixelId = \App\Models\Setting::get('seo_tiktok_pixel_id');
-    $googleAdsId = \App\Models\Setting::get('seo_google_ads_id');
+    $googleAdsId = \App\Models\Setting::get('seo_google_ads_id') ?: 'AW-17701969562';
+    $googleAdsLabelSmart = trim((string) \App\Models\Setting::get('seo_google_ads_label_smart', ''));
+    $googleAdsLabelWa = trim((string) \App\Models\Setting::get('seo_google_ads_label_wa', ''));
+    $googleAdsLabelGuestbook = trim((string) \App\Models\Setting::get('seo_google_ads_label_guestbook', ''));
     $gtmId = \App\Models\Setting::get('seo_gtm_id');
     $hotstatUrl = rtrim((string) \App\Models\Setting::get('hotstat_url', ''), '/');
     $hotstatApiKey = trim((string) \App\Models\Setting::get('hotstat_api_key', ''));
@@ -165,6 +168,38 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
 {{-- Auto PPDB & Conversion Event Tracker (Universal for GA4, Matomo, Meta Pixel, TikTok) --}}
 <script>
 (function() {
+    // Persist UTM & gclid parameters in cookie (30 days) across page navigation
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const trackingKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid'];
+        const captured = {};
+        let hasNew = false;
+        trackingKeys.forEach(function(k) {
+            const val = urlParams.get(k);
+            if (val) {
+                captured[k] = val;
+                hasNew = true;
+            }
+        });
+        if (hasNew) {
+            const existingMatch = document.cookie.match(/(?:^|;\s*)alirsyad_utm=([^;]+)/);
+            let merged = {};
+            if (existingMatch && existingMatch[1]) {
+                try { merged = JSON.parse(decodeURIComponent(existingMatch[1])) || {}; } catch (e) {}
+            }
+            Object.assign(merged, captured);
+            const expires = new Date(Date.now() + 30 * 864e5).toUTCString();
+            document.cookie = 'alirsyad_utm=' + encodeURIComponent(JSON.stringify(merged)) + '; expires=' + expires + '; path=/; SameSite=Lax';
+        }
+    } catch (err) {}
+
+    const gAdsId = @json($googleAdsId);
+    const gAdsLabels = {
+        click_spmb_portal: @json($googleAdsLabelSmart),
+        click_wa_ppdb: @json($googleAdsLabelWa),
+        guestbook_submitted: @json($googleAdsLabelGuestbook)
+    };
+
     function trackLeadEvent(eventName, category, label, metadata) {
         metadata = metadata || {};
         
@@ -176,8 +211,17 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
                 'value': 1
             }, metadata));
 
-            // Standard Google Ads Conversion Event
-            if (eventName === 'click_wa_ppdb' || eventName === 'click_spmb_portal') {
+            // Google Ads dedicated conversion event (when label is configured)
+            if (gAdsId && gAdsLabels[eventName]) {
+                window.gtag('event', 'conversion', {
+                    'send_to': gAdsId + '/' + gAdsLabels[eventName],
+                    'value': 1.0,
+                    'currency': 'IDR'
+                });
+            }
+
+            // Standard GA4 / Google Ads Lead Event
+            if (eventName === 'click_wa_ppdb' || eventName === 'click_spmb_portal' || eventName === 'guestbook_submitted') {
                 window.gtag('event', 'generate_lead', {
                     'currency': 'IDR',
                     'value': 1,
@@ -284,6 +328,8 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
             trackLeadEvent('download_brosur', 'Brochure', text || 'Download Dokumen PPDB', { file_url: href, location: window.location.pathname });
         }
     }, true);
+
+    window.alirsyadTrackLead = trackLeadEvent;
 })();
 </script>
 

@@ -85,6 +85,8 @@ class CheckRedirects
                 // Prevent infinite redirect loop
                 $targetPath = Redirect::normalizePath($target);
                 if (strtolower($targetPath) !== strtolower($normalizedPath)) {
+                    $target = $this->appendTrackingQuery($target, $request);
+
                     $redirect->increment('hits');
                     $redirect->update(['last_accessed_at' => now()]);
 
@@ -92,7 +94,7 @@ class CheckRedirects
                         ? $redirect->status_code 
                         : 301;
 
-                    return redirect($target, $statusCode);
+                    return redirect()->away($target, $statusCode);
                 }
             }
         } catch (\Throwable $e) {
@@ -100,5 +102,43 @@ class CheckRedirects
         }
 
         return $next($request);
+    }
+
+    /**
+     * Forward incoming query parameters and persisted UTM/gclid cookie parameters to redirect target.
+     */
+    protected function appendTrackingQuery(string $target, Request $request): string
+    {
+        $cookieParams = [];
+        $rawCookie = $request->cookie('alirsyad_utm');
+        if (is_string($rawCookie) && $rawCookie !== '') {
+            $decoded = json_decode($rawCookie, true);
+            if (is_array($decoded)) {
+                $allowedKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid'];
+                foreach ($allowedKeys as $key) {
+                    if (!empty($decoded[$key]) && is_string($decoded[$key])) {
+                        $cookieParams[$key] = $decoded[$key];
+                    }
+                }
+            }
+        }
+
+        $incomingQuery = $request->query();
+        $mergedParams = array_merge($cookieParams, is_array($incomingQuery) ? $incomingQuery : []);
+
+        if ($mergedParams === []) {
+            return $target;
+        }
+
+        $existingQueryString = parse_url($target, PHP_URL_QUERY);
+        $existingParams = [];
+        if (is_string($existingQueryString) && $existingQueryString !== '') {
+            parse_str($existingQueryString, $existingParams);
+        }
+
+        $finalParams = array_merge($mergedParams, $existingParams);
+        $baseTarget = strtok($target, '?');
+
+        return $baseTarget . '?' . http_build_query($finalParams);
     }
 }
