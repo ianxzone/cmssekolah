@@ -17,8 +17,8 @@ class MetaAdsSyncService
      */
     public function sync(Carbon $startDate, Carbon $endDate): array
     {
-        $accessToken = trim((string) (Setting::get('meta_ads_access_token') ?: env('META_ADS_ACCESS_TOKEN', '')));
-        $adAccountId = trim((string) (Setting::get('meta_ads_account_id') ?: env('META_ADS_ACCOUNT_ID', '')));
+        $accessToken = AdsCredentialStore::getSecret('meta_ads_access_token', 'META_ADS_ACCESS_TOKEN');
+        $adAccountId = AdsCredentialStore::getSecret('meta_ads_account_id', 'META_ADS_ACCOUNT_ID');
 
         if ($accessToken === '' || $adAccountId === '') {
             return [

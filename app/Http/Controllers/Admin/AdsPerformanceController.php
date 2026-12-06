@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\Ads\AdsCredentialStore;
 use App\Services\Ads\GoogleAdsSyncService;
 use App\Services\Ads\MetaAdsSyncService;
 use App\Services\Mcp\AdsAnalyticsTools;
@@ -142,10 +143,10 @@ class AdsPerformanceController extends Controller
         foreach (self::SECRET_KEYS as $key) {
             $newVal = trim((string) ($validated[$key] ?? ''));
             if ($newVal !== '') {
-                Setting::set($key, $newVal, 'text');
+                AdsCredentialStore::setSecret($key, $newVal);
             }
             if ($request->boolean("clear_{$key}")) {
-                Setting::set($key, '', 'text');
+                AdsCredentialStore::setSecret($key, '');
             }
         }
 
@@ -163,7 +164,6 @@ class AdsPerformanceController extends Controller
 
     protected function hasCredential(string $settingKey, string $envKey): bool
     {
-        $val = trim((string) (Setting::get($settingKey) ?: env($envKey, '')));
-        return $val !== '';
+        return AdsCredentialStore::hasSecret($settingKey, $envKey);
     }
 }

@@ -17,12 +17,12 @@ class GoogleAdsSyncService
      */
     public function sync(Carbon $startDate, Carbon $endDate): array
     {
-        $developerToken = trim((string) (Setting::get('google_ads_developer_token') ?: env('GOOGLE_ADS_DEVELOPER_TOKEN', '')));
-        $customerId = preg_replace('/\D+/', '', (string) (Setting::get('google_ads_customer_id') ?: env('GOOGLE_ADS_CUSTOMER_ID', '')));
-        $clientId = trim((string) (Setting::get('google_ads_client_id') ?: env('GOOGLE_ADS_CLIENT_ID', '')));
-        $clientSecret = trim((string) (Setting::get('google_ads_client_secret') ?: env('GOOGLE_ADS_CLIENT_SECRET', '')));
-        $refreshToken = trim((string) (Setting::get('google_ads_refresh_token') ?: env('GOOGLE_ADS_REFRESH_TOKEN', '')));
-        $loginCustomerId = preg_replace('/\D+/', '', (string) (Setting::get('google_ads_login_customer_id') ?: env('GOOGLE_ADS_LOGIN_CUSTOMER_ID', '')));
+        $developerToken = AdsCredentialStore::getSecret('google_ads_developer_token', 'GOOGLE_ADS_DEVELOPER_TOKEN');
+        $customerId = preg_replace('/\D+/', '', AdsCredentialStore::getSecret('google_ads_customer_id', 'GOOGLE_ADS_CUSTOMER_ID'));
+        $clientId = AdsCredentialStore::getSecret('google_ads_client_id', 'GOOGLE_ADS_CLIENT_ID');
+        $clientSecret = AdsCredentialStore::getSecret('google_ads_client_secret', 'GOOGLE_ADS_CLIENT_SECRET');
+        $refreshToken = AdsCredentialStore::getSecret('google_ads_refresh_token', 'GOOGLE_ADS_REFRESH_TOKEN');
+        $loginCustomerId = preg_replace('/\D+/', '', AdsCredentialStore::getSecret('google_ads_login_customer_id', 'GOOGLE_ADS_LOGIN_CUSTOMER_ID'));
 
         if ($developerToken === '' || $customerId === '' || $clientId === '' || $clientSecret === '' || $refreshToken === '') {
             return [

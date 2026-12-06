@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\AdCampaignMetric;
 use App\Models\Category;
+use App\Models\Extracurricular;
+use App\Models\GuestBookEntry;
 use App\Models\McpToken;
 use App\Models\Post;
 use App\Models\PpdbEvent;
@@ -62,6 +64,8 @@ class McpServerTest extends TestCase
             'get_article',
             'create_article_draft',
             'update_article_draft',
+            'get_school_directory',
+            'create_guestbook_lead',
             'get_ppdb_summary',
             'get_ads_performance',
             'get_campaign_roi',
@@ -315,5 +319,53 @@ class McpServerTest extends TestCase
         $roi = json_decode($roiRes->json('result.content.0.text'), true);
         $this->assertEquals(2, $roi['campaigns'][0]['website_wa_clicks']);
         $this->assertEquals(150000, $roi['campaigns'][0]['cost_per_wa_lead']);
+    }
+
+    public function test_mcp_public_bot_can_read_directory_and_capture_guestbook_lead(): void
+    {
+        Extracurricular::create([
+            'title' => 'Panahan Sunnah',
+            'category' => 'Olahraga',
+            'is_active' => true,
+            'order' => 1,
+        ]);
+
+        $bot = McpToken::issue('Grok Bot CS', null, ['public_read']);
+
+        $dirRes = $this->withToken($bot['plainTextToken'])->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 9,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'get_school_directory',
+                'arguments' => ['section' => 'extracurriculars'],
+            ],
+        ])->assertOk();
+
+        $this->assertFalse($dirRes->json('result.isError'));
+        $dirData = json_decode($dirRes->json('result.content.0.text'), true);
+        $this->assertEquals('Panahan Sunnah', $dirData['extracurriculars'][0]['title']);
+
+        $leadRes = $this->withToken($bot['plainTextToken'])->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 10,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'create_guestbook_lead',
+                'arguments' => [
+                    'name' => 'Ibu Siti Aminah',
+                    'phone' => '081234567890',
+                    'purpose' => 'Tanya biaya masuk SDIT gelombang 1',
+                    'institution' => 'TKIT Ceria',
+                ],
+            ],
+        ])->assertOk();
+
+        $this->assertFalse($leadRes->json('result.isError'));
+        $this->assertDatabaseHas('guest_book_entries', [
+            'name' => 'Ibu Siti Aminah',
+            'phone' => '081234567890',
+            'status' => 'pending',
+        ]);
     }
 }

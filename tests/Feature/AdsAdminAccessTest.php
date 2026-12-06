@@ -6,6 +6,7 @@ use App\Models\AdCampaignMetric;
 use App\Models\McpToken;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Ads\AdsCredentialStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -35,7 +36,9 @@ class AdsAdminAccessTest extends TestCase
         ])->assertRedirect('/admin/ads/credentials');
 
         $this->assertEquals('act_999888', Setting::get('meta_ads_account_id'));
-        $this->assertEquals('super-secret-meta-token-123', Setting::get('meta_ads_access_token'));
+        $this->assertStringStartsWith('enc:', (string) Setting::get('meta_ads_access_token'));
+        $this->assertNotEquals('super-secret-meta-token-123', Setting::get('meta_ads_access_token'));
+        $this->assertEquals('super-secret-meta-token-123', AdsCredentialStore::getSecret('meta_ads_access_token', 'META_ADS_ACCESS_TOKEN'));
 
         // Secrets must NOT be echoed back in the HTML view
         $page = $this->actingAs($superadmin)->get('/admin/ads/credentials')->assertOk();

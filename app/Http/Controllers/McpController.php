@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Mcp\AdsAnalyticsTools;
 use App\Services\Mcp\ArticleTools;
 use App\Services\Mcp\PpdbAnalyticsTools;
+use App\Services\Mcp\SchoolPublicTools;
 use App\Services\SecurityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ class McpController extends Controller
         'list_categories_and_tags' => 'public_read',
         'list_articles' => 'public_read',
         'get_article' => 'public_read',
+        'get_school_directory' => 'public_read',
+        'create_guestbook_lead' => 'public_read',
         'create_article_draft' => 'articles_write',
         'update_article_draft' => 'articles_write',
         'get_ppdb_summary' => 'analytics_read',
@@ -32,6 +35,7 @@ class McpController extends Controller
         protected ArticleTools $articleTools,
         protected PpdbAnalyticsTools $ppdbTools,
         protected AdsAnalyticsTools $adsTools,
+        protected SchoolPublicTools $schoolTools,
     ) {
     }
 
@@ -102,6 +106,7 @@ class McpController extends Controller
     {
         $all = array_merge(
             ArticleTools::definitions(),
+            SchoolPublicTools::definitions(),
             PpdbAnalyticsTools::definitions(),
             AdsAnalyticsTools::definitions()
         );
@@ -148,6 +153,8 @@ class McpController extends Controller
                 'list_categories_and_tags' => $this->articleTools->listCategoriesAndTags(),
                 'list_articles' => $this->articleTools->listArticles($arguments, $canViewDrafts),
                 'get_article' => $this->articleTools->getArticle($arguments, $canViewDrafts),
+                'get_school_directory' => $this->schoolTools->getSchoolDirectory($arguments),
+                'create_guestbook_lead' => $this->schoolTools->createGuestbookLead($arguments),
                 'create_article_draft' => $this->articleTools->createArticleDraft($arguments, $mcpUser?->id),
                 'update_article_draft' => $this->articleTools->updateArticleDraft($arguments),
                 'get_ppdb_summary' => $this->ppdbTools->getPpdbSummary($arguments),
