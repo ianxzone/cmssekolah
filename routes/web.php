@@ -257,6 +257,30 @@ Route::get('/page-sitemap.xml', [FrontendController::class, 'sitemapPages'])->na
 Route::get('/category-sitemap.xml', [FrontendController::class, 'sitemapCategories'])->name('sitemap.categories');
 Route::get('/agenda-sitemap.xml', [FrontendController::class, 'sitemapEvents'])->name('sitemap.events');
 Route::get('/robots.txt', [FrontendController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', function () {
+    $lines = [
+        '# LPP Al Irsyad Al Islamiyyah Karawang',
+        '',
+        '> Lembaga Pendidikan dan Pengajaran Islam Terpadu di Karawang, Jawa Barat (Daycare, TKIT, SDIT, SMPIT, SMAIT).',
+        '',
+        '## Halaman Unit Pendidikan (SPMB 2027/2028)',
+        '- [Daycare Al Irsyad Karawang](' . url('/daycare') . '): Pengasuhan Islami untuk anak usia dini',
+        '- [TKIT Al Irsyad Karawang](' . url('/tkit') . '): Pendidikan anak usia dini (TK A & TK B)',
+        '- [SDIT Al Irsyad Karawang](' . url('/sdit') . '): Sekolah Dasar Islam Terpadu',
+        '- [SMPIT Al Irsyad Karawang](' . url('/smpit') . '): Sekolah Menengah Pertama Islam Terpadu',
+        '- [SMAIT Al Irsyad Karawang](' . url('/smait') . '): Sekolah Menengah Atas Islam Terpadu',
+        '',
+        '## Informasi Pendaftaran & Layanan',
+        '- [Portal Pendaftaran SMART](' . url('/smart') . ')',
+        '- [Informasi PPDB / SPMB](' . url('/ppdb') . ')',
+        '- [Biaya Sekolah](' . url('/biaya-sekolah') . ')',
+        '- [Buku Tamu & Jadwal Kunjungan](' . url('/buku-tamu') . ')',
+        '- [Blog & Artikel](' . url('/blog') . ')',
+    ];
+
+    return response(implode("\n", $lines) . "\n", 200)
+        ->header('Content-Type', 'text/plain; charset=utf-8');
+})->name('llms.txt');
 
 // Post Comment Submission
 Route::post('/{slug}/komentar', [FrontendController::class, 'storeComment'])->middleware('throttle:10,1')->name('posts.comments.store');

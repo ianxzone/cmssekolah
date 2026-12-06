@@ -27,7 +27,7 @@
                 </div>
             @endif
             <div class="logo-text">
-                <h1>{{ $siteName }}</h1>
+                <span class="brand-title">{{ $siteName }}</span>
                 <p>{{ $siteTagline }}</p>
             </div>
         </a>

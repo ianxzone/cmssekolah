@@ -2,24 +2,29 @@
 <?php echo '<?xml-stylesheet type="text/xsl" href="' . asset('sitemap.xsl') . '"?>'; ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     @if($type == 'page')
+    @php
+        $staticLastmod = ($latestStaticUpdate ?? now())->tz('UTC')->toAtomString();
+        $coreRoutes = [
+            ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => url('/tkit'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/sdit'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/smpit'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/smait'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/daycare'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/blog'), 'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => url('/agenda'), 'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => url('/ekstrakurikuler'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => url('/testimoni'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+        ];
+    @endphp
+    @foreach($coreRoutes as $core)
     <url>
-        <loc>{{ url('/') }}</loc>
-        <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
+        <loc>{{ $core['loc'] }}</loc>
+        <lastmod>{{ $staticLastmod }}</lastmod>
+        <changefreq>{{ $core['changefreq'] }}</changefreq>
+        <priority>{{ $core['priority'] }}</priority>
     </url>
-    <url>
-        <loc>{{ url('/blog') }}</loc>
-        <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>{{ url('/agenda') }}</loc>
-        <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
-    </url>
+    @endforeach
     @endif
 
     @foreach($items as $item)

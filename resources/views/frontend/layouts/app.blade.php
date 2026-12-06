@@ -13,12 +13,23 @@
         $defaultKeywords = \App\Models\Setting::get('seo_default_keywords', 'sekolah, islam, karawang, sdit');
         $defaultImage = \App\Models\Setting::get('seo_default_image', '');
         
-        $pageTitle = View::hasSection('title') ? View::getSection('title') : $siteName;
-        // Jika sedang di beranda (tidak ada section title spesifik), gunakan title utuh
-        $finalTitle = (View::hasSection('title') && $pageTitle !== $siteName) ? str_replace('%title%', $pageTitle, $defaultTitleFormat) : $pageTitle;
+        $pageTitle = View::hasSection('title') ? trim((string) View::getSection('title')) : $siteName;
+        // Hindari duplikasi nama situs jika title halaman sudah memuatnya
+        $alreadyHasSiteName = str_contains(strtolower($pageTitle), strtolower($siteName)) || str_contains(strtolower($pageTitle), 'al irsyad');
+        $finalTitle = (View::hasSection('title') && !$alreadyHasSiteName)
+            ? str_replace('%title%', $pageTitle, $defaultTitleFormat)
+            : $pageTitle;
         
-        $metaDescription = View::hasSection('meta_description') ? View::getSection('meta_description') : $defaultDescription;
-        $metaImage = View::hasSection('meta_image') ? View::getSection('meta_image') : ($defaultImage ? Storage::url($defaultImage) : asset('assets/images/default-og.png'));
+        $metaDescription = View::hasSection('meta_description') ? trim((string) View::getSection('meta_description')) : '';
+        if ($metaDescription === '') {
+            $metaDescription = trim((string) $defaultDescription) ?: 'LPP Al Irsyad Al Islamiyyah Karawang - Lajnah Pendidikan & Pengajaran';
+        }
+        $metaImage = View::hasSection('meta_image')
+            ? trim((string) View::getSection('meta_image'))
+            : ($defaultImage ? Storage::url($defaultImage) : asset('images/hero-students.png'));
+        if ($metaImage !== '' && !str_starts_with($metaImage, 'http')) {
+            $metaImage = url($metaImage);
+        }
         $metaUrl = url()->current();
     @endphp
 
@@ -198,7 +209,9 @@
             color: #ffffff;
         }
 
-        .logo-text h1 {
+        .logo-text h1,
+        .logo-text .brand-title {
+            display: block;
             font-size: 1.25rem;
             color: var(--primary-dark);
             font-weight: 800;

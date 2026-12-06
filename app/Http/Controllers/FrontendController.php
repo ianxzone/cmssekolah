@@ -436,9 +436,31 @@ class FrontendController extends Controller
 
     public function sitemapPages()
     {
-        $items = \App\Models\Page::where('status', 'published')->orderBy('updated_at', 'desc')->get();
-        return response()->view('frontend.sitemap.items', ['items' => $items, 'type' => 'page'])
-            ->header('Content-Type', 'application/xml; charset=utf-8');
+        $excludedSlugs = [
+            'blog', 'evaluasikegiatanalirsyadpemalang',
+            'shop', 'cart', 'checkout', 'my-account', 'account', 'user-account',
+            'user-login', 'user-register', 'forgot-password', 'reset-password',
+            'lp-checkout', 'lp-profile', 'courses', 'instructors', 'instructor',
+            'lp-become-a-teacher', 'lp-become-a-teacher-2', 'become-a-teacher',
+            'lp-term-conditions', 'faculty', 'faculty-detail', 'academics',
+            'academics-detail', 'major-program', 'campus-life', 'admission',
+            'research', 'community', 'gallery', 'demo-university',
+            'portfolio-masonry', 'portfolio-masonry-2', 'laman-contoh',
+            'maintenance', 'about-us22', 'aboutsss', 'faqs',
+        ];
+
+        $items = \App\Models\Page::where('status', 'published')
+            ->whereNotIn('slug', $excludedSlugs)
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        $latestPageUpdate = $items->first()?->updated_at ?? \Carbon\Carbon::create(2026, 12, 1, 0, 0, 0, 'UTC');
+
+        return response()->view('frontend.sitemap.items', [
+            'items' => $items,
+            'type' => 'page',
+            'latestStaticUpdate' => $latestPageUpdate,
+        ])->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function sitemapCategories()
@@ -461,10 +483,7 @@ class FrontendController extends Controller
     public function robots()
     {
         $content = "User-agent: *\n";
-        $content .= "Allow: /\n";
-        $content .= "Disallow: /admin/\n";
-        $content .= "Disallow: /install/\n";
-        $content .= "Disallow: /dev/\n\n";
+        $content .= "Allow: /\n\n";
         $content .= "Sitemap: " . url('sitemap_index.xml') . "\n";
 
         return response($content, 200)->header('Content-Type', 'text/plain');
