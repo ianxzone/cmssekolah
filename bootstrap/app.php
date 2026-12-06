@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
+            'mcp.auth' => \App\Http\Middleware\McpAuthMiddleware::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'mcp',
         ]);
 
         $middleware->redirectTo(

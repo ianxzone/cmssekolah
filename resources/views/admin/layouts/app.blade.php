@@ -172,6 +172,12 @@
                     <i data-feather="bar-chart-2"></i>
                     <span>Laporan Analitik PPDB</span>
                 </a>
+
+                <a href="{{ route('admin.ads.performance') }}"
+                    class="nav-item {{ request()->routeIs('admin.ads.performance') ? 'active' : '' }}" title="Performa Iklan & ROI">
+                    <i data-feather="trending-up"></i>
+                    <span>Performa Iklan &amp; ROI</span>
+                </a>
                 @endif
 
                 @if(auth()->user()->isEditor())
@@ -192,6 +198,18 @@
                 </a>
 
                 @if(auth()->user()->isSuperAdmin())
+                <a href="{{ route('admin.ads.credentials') }}"
+                    class="nav-item {{ request()->routeIs('admin.ads.credentials*') ? 'active' : '' }}" title="Kredensial Iklan">
+                    <i data-feather="key"></i>
+                    <span>Kredensial Iklan</span>
+                </a>
+
+                <a href="{{ route('admin.mcp-tokens.index') }}"
+                    class="nav-item {{ request()->routeIs('admin.mcp-tokens.*') ? 'active' : '' }}" title="Token MCP AI">
+                    <i data-feather="cpu"></i>
+                    <span>Token MCP AI</span>
+                </a>
+
                 <a href="{{ route('admin.wordpress-import.index') }}"
                     class="nav-item {{ request()->routeIs('admin.wordpress-import.*') ? 'active' : '' }}" title="Import WordPress">
                     <i data-feather="download-cloud"></i>

@@ -122,6 +122,6 @@ class SecurityFirewallMiddleware
      */
     protected function isWhitelistedRoute(Request $request): bool
     {
-        return $request->is('admin/settings*') || $request->is('admin/media*');
+        return $request->is('admin/settings*') || $request->is('admin/media*') || $request->is('mcp');
     }
 }

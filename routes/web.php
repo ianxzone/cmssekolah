@@ -31,6 +31,8 @@ use App\Http\Controllers\Admin\AlumniController as AdminAlumniController;
 use App\Http\Controllers\Admin\SliderController as AdminSliderController;
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\AdsPerformanceController as AdminAdsPerformanceController;
+use App\Http\Controllers\Admin\McpTokenController as AdminMcpTokenController;
 use App\Http\Controllers\Admin\SecurityController as AdminSecurityController;
 
 $adminPath = config('app.admin_path', 'admin');
@@ -142,6 +144,9 @@ Route::prefix($adminPath)->middleware(['web', 'auth', \App\Http\Middleware\Ensur
         Route::delete('guestbook/entries/{entry}', [AdminGuestBookController::class, 'destroyEntry'])->name('admin.guestbook.entries.destroy');
         Route::get('guestbook/export', [AdminGuestBookController::class, 'exportEntries'])->name('admin.guestbook.export');
 
+        // Dedicated Ads Performance & ROI Menu
+        Route::get('ads/performance', [AdminAdsPerformanceController::class, 'index'])->name('admin.ads.performance');
+        Route::post('ads/sync', [AdminAdsPerformanceController::class, 'syncNow'])->name('admin.ads.sync');
     });
 
     // Group 4: Superadmin only (Imports)
@@ -168,6 +173,16 @@ Route::prefix($adminPath)->middleware(['web', 'auth', \App\Http\Middleware\Ensur
         // Configs/Settings Route
         Route::get('settings', [AdminSettingController::class, 'index'])->name('admin.settings.index');
         Route::post('settings', [AdminSettingController::class, 'update'])->name('admin.settings.update');
+
+        // Superadmin-only Ads Credentials Setup
+        Route::get('ads/credentials', [AdminAdsPerformanceController::class, 'credentials'])->name('admin.ads.credentials');
+        Route::post('ads/credentials', [AdminAdsPerformanceController::class, 'updateCredentials'])->name('admin.ads.credentials.update');
+
+        // Superadmin-only MCP AI Token Management
+        Route::get('mcp-tokens', [AdminMcpTokenController::class, 'index'])->name('admin.mcp-tokens.index');
+        Route::post('mcp-tokens', [AdminMcpTokenController::class, 'store'])->name('admin.mcp-tokens.store');
+        Route::patch('mcp-tokens/{mcpToken}/revoke', [AdminMcpTokenController::class, 'revoke'])->name('admin.mcp-tokens.revoke');
+        Route::delete('mcp-tokens/{mcpToken}', [AdminMcpTokenController::class, 'destroy'])->name('admin.mcp-tokens.destroy');
 
         // Security Center & Monitoring Routes
         Route::get('security', [AdminSecurityController::class, 'index'])->name('admin.security.index');
@@ -261,6 +276,12 @@ Route::get('/captcha/refresh', function () {
 
 // Analytics Event Tracking Endpoint
 Route::post('/api/analytics/track-event', [FrontendController::class, 'trackEvent'])->name('analytics.track');
+
+// Model Context Protocol (MCP) Streamable HTTP Endpoint
+Route::prefix('mcp')->middleware(['mcp.auth', 'throttle:60,1'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\McpController::class, 'info'])->name('mcp.info');
+    Route::post('/', [\App\Http\Controllers\McpController::class, 'handle'])->name('mcp.handle');
+});
 
 // Catch-all: Post slug first, then Page slug
 Route::get('/{slug}', [FrontendController::class, 'showSlug'])->name('posts.show');
