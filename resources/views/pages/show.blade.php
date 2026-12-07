@@ -59,25 +59,25 @@
 
                 @if($hasFlipbook)
                     <!-- Institutional Call-To-Action Showcase -->
-                    <div class="mt-10 sm:mt-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-emerald-900 via-primary-900 to-emerald-950 text-white shadow-xl relative overflow-hidden">
-                        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl"></div>
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-                            <div>
-                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2.5 border border-emerald-500/30">
+                    <div class="spmb-cta-showcase mt-10 sm:mt-12 p-6 sm:p-8 rounded-2xl relative overflow-hidden">
+                        <div class="spmb-cta-glow" aria-hidden="true"></div>
+                        <div class="spmb-cta-inner">
+                            <div class="spmb-cta-copy">
+                                <div class="spmb-cta-badge">
                                     <span>Pendaftaran Santri Baru (SPMB)</span>
                                 </div>
-                                <h3 class="text-xl sm:text-2xl font-black text-white mb-1.5 leading-snug">Tertarik Mendaftarkan Putra-Putri Anda?</h3>
-                                <p class="text-sm text-emerald-100/90 max-w-xl mb-0">
+                                <h3 class="spmb-cta-title">Tertarik Mendaftarkan Putra-Putri Anda?</h3>
+                                <p class="spmb-cta-desc">
                                     Dapatkan pendidikan terpadu berkualitas, berakhlak mulia, tahfidz Al-Qur'an, dan berwawasan global di Sekolah IT Al Irsyad Karawang.
                                 </p>
                             </div>
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-                                <a href="/smart#daftar" target="_blank" rel="noopener" class="btn-cta-flipbook inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-sm transition-all duration-200 shadow-lg hover:shadow-xl no-underline">
+                            <div class="spmb-cta-actions">
+                                <a href="/smart#daftar" target="_blank" rel="noopener" class="btn-cta-flipbook spmb-cta-btn-primary">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                     <span>Daftar SPMB Online</span>
                                 </a>
-                                <a href="https://wa.me/{{ $waClean }}?text={{ urlencode('Bismillah, Assalamu\'alaikum Panitia PPDB Al Irsyad, saya ingin konsultasi pendaftaran setelah membaca booklet: ' . $page->title) }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-sm border border-white/20 transition-all duration-200 no-underline">
-                                    <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.173.086.275.071.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
+                                <a href="https://wa.me/{{ $waClean }}?text={{ urlencode('Bismillah, Assalamu\'alaikum Panitia PPDB Al Irsyad, saya ingin konsultasi pendaftaran setelah membaca booklet: ' . $page->title) }}" target="_blank" rel="noopener" class="spmb-cta-btn-secondary">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.173.086.275.071.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/></svg>
                                     <span>Konsultasi Panitia</span>
                                 </a>
                             </div>
@@ -230,6 +230,229 @@
         }
         .page-content .pdf-flipbook-wrapper a {
             text-decoration: none !important;
+        }
+
+        /* Clean PDF Document Card ([pdf-card]) */
+        .page-content .pdf-doc-card {
+            margin: 1.5rem 0;
+            padding: 1.125rem 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid #a7f3d0;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 4px 14px -4px rgba(5, 150, 105, 0.12);
+            text-align: left !important;
+        }
+        @media (min-width: 640px) {
+            .page-content .pdf-doc-card {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1.25rem 1.5rem;
+            }
+        }
+        .page-content .pdf-doc-card__info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            min-width: 0;
+            text-align: left !important;
+        }
+        .page-content .pdf-doc-card__icon {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.3);
+        }
+        .page-content .pdf-doc-card__icon svg {
+            width: 1.35rem;
+            height: 1.35rem;
+        }
+        .page-content .pdf-doc-card__text {
+            min-width: 0;
+            text-align: left !important;
+        }
+        .page-content .pdf-doc-card__title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #064e3b;
+            margin: 0 0 0.15rem 0;
+            line-height: 1.35;
+        }
+        .page-content .pdf-doc-card__meta {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #047857;
+            margin: 0 !important;
+            line-height: 1.4;
+        }
+        .page-content .pdf-doc-card__actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .page-content .pdf-doc-card__btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 0.65rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .page-content .pdf-doc-card__btn--primary {
+            background: #059669;
+            color: #ffffff !important;
+            border: 1px solid #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .page-content .pdf-doc-card__btn--primary:hover {
+            background: #047857;
+            border-color: #047857;
+            transform: translateY(-1px);
+        }
+        .page-content .pdf-doc-card__btn--secondary {
+            background: #ffffff;
+            color: #065f46 !important;
+            border: 1px solid #6ee7b7;
+        }
+        .page-content .pdf-doc-card__btn--secondary:hover {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+
+        /* Institutional SPMB CTA Showcase */
+        .spmb-cta-showcase {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #022c22 100%);
+            color: #ffffff;
+            box-shadow: 0 18px 35px -10px rgba(2, 44, 34, 0.45);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+        }
+        .spmb-cta-glow {
+            position: absolute;
+            right: -2.5rem;
+            bottom: -2.5rem;
+            width: 12rem;
+            height: 12rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.14);
+            filter: blur(36px);
+            pointer-events: none;
+        }
+        .spmb-cta-inner {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .spmb-cta-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+        .spmb-cta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.65rem;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+        .spmb-cta-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin: 0 0 0.4rem 0;
+            line-height: 1.3;
+        }
+        @media (min-width: 640px) {
+            .spmb-cta-title {
+                font-size: 1.55rem;
+            }
+        }
+        .spmb-cta-desc {
+            font-size: 0.92rem;
+            color: #d1fae5;
+            max-width: 36rem;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .spmb-cta-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .spmb-cta-actions {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+        .spmb-cta-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.5rem;
+            background: #10b981;
+            color: #022c22 !important;
+            font-weight: 800;
+            font-size: 0.9rem;
+            border-radius: 0.75rem;
+            text-decoration: none !important;
+            box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.45);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .spmb-cta-btn-primary:hover {
+            background: #34d399;
+            transform: translateY(-1px);
+        }
+        .spmb-cta-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.25rem;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .spmb-cta-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .spmb-cta-btn-secondary svg {
+            color: #34d399;
         }
     </style>
     @endpush

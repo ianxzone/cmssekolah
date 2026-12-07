@@ -524,23 +524,26 @@ class FrontendController extends Controller
         // 3. PDF Card Variant [pdf-card url="..." title="..."]
         $content = preg_replace_callback('/\[pdf-card\s+url=[\'"]([^\'"]+)[\'"](?:\s+title=[\'"]([^\'"]*)[\'"])?[^\]]*\]/i', function ($matches) {
             $url = $matches[1];
-            $title = !empty($matches[2]) ? $matches[2] : 'Dokumen PDF Resmi';
+            $rawTitle = !empty($matches[2]) ? $matches[2] : 'Dokumen PDF Resmi';
+            $cleanTitle = preg_replace('/(\.pdf|_|-|\bcompressed\b|\bcopy\b)/i', ' ', $rawTitle);
+            $cleanTitle = ucwords(trim(preg_replace('/\s+/', ' ', $cleanTitle)));
+            $title = !empty($cleanTitle) ? $cleanTitle : 'Dokumen PDF Resmi';
             return '
-            <div class="my-6 p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
+            <div class="pdf-doc-card">
+                <div class="pdf-doc-card__info">
+                    <div class="pdf-doc-card__icon" aria-hidden="true">
+                        <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
                     </div>
-                    <div>
-                        <h4 class="font-bold text-gray-900 text-base mb-0.5">' . e($title) . '</h4>
-                        <p class="text-xs text-emerald-800 font-medium mb-0">Dokumen PDF Resmi</p>
+                    <div class="pdf-doc-card__text">
+                        <h4 class="pdf-doc-card__title">' . e($title) . '</h4>
+                        <p class="pdf-doc-card__meta">Dokumen PDF Resmi</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="' . e($url) . '" target="_blank" rel="noopener noreferrer" class="btn-pdf inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs sm:text-sm transition no-underline shadow-sm">
+                <div class="pdf-doc-card__actions">
+                    <a href="' . e($url) . '" target="_blank" rel="noopener noreferrer" class="btn-pdf pdf-doc-card__btn pdf-doc-card__btn--primary">
                         <span>Buka PDF</span>
                     </a>
-                    <a href="' . e($url) . '" download class="btn-pdf inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-900 font-semibold rounded-xl text-xs sm:text-sm border border-emerald-300 transition no-underline shadow-sm">
+                    <a href="' . e($url) . '" download class="btn-pdf pdf-doc-card__btn pdf-doc-card__btn--secondary">
                         <span>Unduh</span>
                     </a>
                 </div>
