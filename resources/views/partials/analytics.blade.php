@@ -15,7 +15,7 @@
     $metaPixelId = \App\Models\Setting::get('seo_meta_pixel_id');
     $tiktokPixelId = \App\Models\Setting::get('seo_tiktok_pixel_id');
     $googleAdsId = \App\Models\Setting::get('seo_google_ads_id') ?: 'AW-17701969562';
-    $googleAdsLabelSmart = trim((string) \App\Models\Setting::get('seo_google_ads_label_smart', ''));
+    $googleAdsLabelSmart = trim((string) \App\Models\Setting::get('seo_google_ads_label_smart', '')) ?: 'UHY8CKjl4MYdEJq9-vhB';
     $googleAdsLabelWa = trim((string) \App\Models\Setting::get('seo_google_ads_label_wa', ''));
     $googleAdsLabelGuestbook = trim((string) \App\Models\Setting::get('seo_google_ads_label_guestbook', ''));
     $gtmId = \App\Models\Setting::get('seo_gtm_id');
@@ -216,7 +216,8 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
                 window.gtag('event', 'conversion', {
                     'send_to': gAdsId + '/' + gAdsLabels[eventName],
                     'value': 1.0,
-                    'currency': 'IDR'
+                    'currency': 'IDR',
+                    'transport_type': 'beacon'
                 });
             }
 
@@ -304,13 +305,14 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
         if (!target) return;
 
         const href = target.getAttribute('href') || '';
+        const hrefLower = (target.href || href).toLowerCase();
         const text = (target.innerText || '').trim();
 
         // A. WhatsApp PPDB / General Chat Click
-        if (href.includes('wa.me') || href.includes('whatsapp.com') || target.classList.contains('mobile-fab-whatsapp') || target.classList.contains('btn-track-ppdb-wa')) {
-            const isPpdb = href.toLowerCase().includes('ppdb') || 
-                           href.toLowerCase().includes('santri') || 
-                           href.toLowerCase().includes('daftar') || 
+        if (hrefLower.includes('wa.me') || hrefLower.includes('whatsapp.com') || target.classList.contains('mobile-fab-whatsapp') || target.classList.contains('btn-track-ppdb-wa')) {
+            const isPpdb = hrefLower.includes('ppdb') || 
+                           hrefLower.includes('santri') || 
+                           hrefLower.includes('daftar') || 
                            text.toLowerCase().includes('ppdb') || 
                            text.toLowerCase().includes('spmb') || 
                            target.classList.contains('btn-track-ppdb-wa');
@@ -319,12 +321,12 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
         }
         
         // B. SPMB / SMART Portal Registration Click
-        else if (href.includes('smart.alirsyad') || href.includes('/smart') || href.includes('spmb') || href.includes('#daftar') || target.classList.contains('nav-spmb') || target.classList.contains('btn-track-ppdb-spmb') || text.toLowerCase().includes('daftar sekarang') || text.toLowerCase().includes('daftar spmb')) {
+        else if (hrefLower.includes('smart.alirsyad') || hrefLower.includes('/smart') || hrefLower.includes('spmb') || hrefLower.includes('#daftar') || target.classList.contains('nav-spmb') || target.classList.contains('btn-track-ppdb-spmb') || text.toLowerCase().includes('daftar sekarang') || text.toLowerCase().includes('daftar spmb')) {
             trackLeadEvent('click_spmb_portal', 'PPDB', text || 'Portal SPMB Online', { destination: href, location: window.location.pathname });
         }
 
         // C. Download Brosur / Dokumen PDF
-        else if (href.match(/\.pdf($|\?)/i) || text.toLowerCase().includes('brosur') || text.toLowerCase().includes('unduh')) {
+        else if (hrefLower.match(/\.pdf($|\?)/i) || text.toLowerCase().includes('brosur') || text.toLowerCase().includes('unduh')) {
             trackLeadEvent('download_brosur', 'Brochure', text || 'Download Dokumen PPDB', { file_url: href, location: window.location.pathname });
         }
     }, true);
