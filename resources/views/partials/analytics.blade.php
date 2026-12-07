@@ -16,8 +16,8 @@
     $tiktokPixelId = \App\Models\Setting::get('seo_tiktok_pixel_id');
     $googleAdsId = \App\Models\Setting::get('seo_google_ads_id') ?: 'AW-17701969562';
     $googleAdsLabelSmart = trim((string) \App\Models\Setting::get('seo_google_ads_label_smart', '')) ?: 'UHY8CKjl4MYdEJq9-vhB';
-    $googleAdsLabelWa = trim((string) \App\Models\Setting::get('seo_google_ads_label_wa', ''));
-    $googleAdsLabelGuestbook = trim((string) \App\Models\Setting::get('seo_google_ads_label_guestbook', ''));
+    $googleAdsLabelWa = trim((string) \App\Models\Setting::get('seo_google_ads_label_wa', '')) ?: 'sdQeCNiO0sUdEJq9-vhB';
+    $googleAdsLabelGuestbook = trim((string) \App\Models\Setting::get('seo_google_ads_label_guestbook', '')) ?: 'tPWoCNWO0sUdEJq9-vhB';
     $gtmId = \App\Models\Setting::get('seo_gtm_id');
     $hotstatUrl = rtrim((string) \App\Models\Setting::get('hotstat_url', ''), '/');
     $hotstatApiKey = trim((string) \App\Models\Setting::get('hotstat_api_key', ''));
