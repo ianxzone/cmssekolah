@@ -23,7 +23,7 @@ class McpController extends Controller
         'list_articles' => 'public_read',
         'get_article' => 'public_read',
         'get_school_directory' => 'public_read',
-        'create_guestbook_lead' => 'guestbook_write',
+        'create_guestbook_lead' => 'public_read',
         'create_article_draft' => 'articles_write',
         'update_article_draft' => 'articles_write',
         'list_media' => 'articles_write',
