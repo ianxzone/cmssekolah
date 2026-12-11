@@ -114,6 +114,19 @@ class GuestBookController extends Controller
 
         $entry = GuestBookEntry::create($validated);
 
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('ppdb_events')) {
+                \App\Models\PpdbEvent::create([
+                    'event_name' => 'guestbook_submitted',
+                    'category' => 'Guestbook',
+                    'label' => $entry->name . ' (' . $entry->category . ')',
+                    'url' => $request->getRequestUri(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => substr((string)$request->userAgent(), 0, 255),
+                ]);
+            }
+        } catch (\Throwable $e) {}
+
         $settings = GuestBookSetting::getSettings();
         $waTarget = $settings->wa_notification_number ?: \App\Models\Setting::get('contact_whatsapp', '62895708351313');
         $waUrl = null;

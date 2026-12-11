@@ -55,6 +55,19 @@ class FormController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('ppdb_events')) {
+                \App\Models\PpdbEvent::create([
+                    'event_name' => 'form_submitted',
+                    'category' => 'Form',
+                    'label' => $form->title ?? $slug,
+                    'url' => $request->getRequestUri(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => substr((string)$request->userAgent(), 0, 255),
+                ]);
+            }
+        } catch (\Throwable $e) {}
+
         return back()->with('success', 'Terima kasih! Data Anda telah berhasil dikirim.');
     }
 }
