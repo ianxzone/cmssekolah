@@ -596,6 +596,39 @@
                     toolbar.querySelector('[data-trix-dialog="color-picker"]')?.removeAttribute("data-trix-active");
                 });
             });
+
+            // Fix: Auto-select seluruh rentang link saat kursor berada di dalam/ujung link agar edit link tidak menjadi dobel
+            const linkBtn = toolbar.querySelector('[data-trix-attribute="href"]');
+            if (linkBtn && !linkBtn.dataset.smartLinkFixed) {
+                linkBtn.dataset.smartLinkFixed = "1";
+                linkBtn.addEventListener("mousedown", () => {
+                    const editor = editorEl.editor;
+                    if (!editor) return;
+                    const range = editor.getSelectedRange();
+                    if (range && range[0] === range[1]) {
+                        const doc = editor.getDocument();
+                        const len = doc.getLength();
+                        let pos = range[0];
+                        let attrs = doc.getCommonAttributesAtRange([pos, Math.min(pos + 1, len)]);
+                        if (!attrs?.href && pos > 0) {
+                            pos = pos - 1;
+                            attrs = doc.getCommonAttributesAtRange([pos, pos + 1]);
+                        }
+                        if (attrs?.href) {
+                            const targetHref = attrs.href;
+                            let start = pos;
+                            let end = pos + 1;
+                            while (start > 0 && doc.getCommonAttributesAtRange([start - 1, start])?.href === targetHref) {
+                                start--;
+                            }
+                            while (end < len && doc.getCommonAttributesAtRange([end, end + 1])?.href === targetHref) {
+                                end++;
+                            }
+                            editor.setSelectedRange([start, end]);
+                        }
+                    }
+                });
+            }
         }
 
         // Initialize immediately or on event
