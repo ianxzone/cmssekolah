@@ -13,8 +13,10 @@
         <loc>{{ url('/category-sitemap.xml') }}</loc>
         <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
     </sitemap>
+    @if(\App\Models\Event::exists())
     <sitemap>
         <loc>{{ url('/agenda-sitemap.xml') }}</loc>
         <lastmod>{{ now()->tz('UTC')->toAtomString() }}</lastmod>
     </sitemap>
+    @endif
 </sitemapindex>

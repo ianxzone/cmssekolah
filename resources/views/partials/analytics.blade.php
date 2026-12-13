@@ -315,6 +315,8 @@ src="https://www.facebook.com/tr?id={{ $metaPixelId }}&ev=PageView&noscript=1"
                            hrefLower.includes('daftar') || 
                            text.toLowerCase().includes('ppdb') || 
                            text.toLowerCase().includes('spmb') || 
+                           window.location.pathname.toLowerCase().includes('ppdb') ||
+                           window.location.pathname.toLowerCase().includes('spmb') ||
                            target.classList.contains('btn-track-ppdb-wa');
             const eventName = isPpdb ? 'click_wa_ppdb' : 'click_whatsapp_general';
             trackLeadEvent(eventName, 'Contact', text || 'WhatsApp Chat', { destination: href, location: window.location.pathname });
